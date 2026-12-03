@@ -39,3 +39,30 @@ def test_ngram_fit_and_ppl():
     assert nll > 0
     logits = lm.next_logits(torch.tensor([[1, 2, 3]]))
     assert logits.shape == (1, 10)
+
+def test_ngram_probability_normalization():
+    ids = [1, 2, 3, 2, 3, 4, 1, 2, 3]
+    lm = NGramLM(order=3, vocab_size=10, smoothing="interpolate")
+    lm.fit(ids)
+
+    contexts = [
+        [1, 2],  # Seen trigram context
+        [9, 2],  # Unseen trigram context
+        [8, 9],  # Unseen bigram and trigram contexts
+        [2],     # Short context
+        [],      # Empty context
+    ]
+
+    for context in contexts:
+        total_prob = sum(
+            lm.log_prob(context, token)
+            for token in []
+        )
+        total_prob = sum(
+            torch.exp(torch.tensor(lm.log_prob(context, token))).item()
+            for token in range(10)
+        )
+
+        assert abs(total_prob - 1.0) < 1e-6, (
+            f"Context {context}: total probability = {total_prob}"
+        )
