@@ -1,0 +1,13 @@
+{
+  "n_params": 7905280,
+  "device": "cuda",
+  "model": {
+    "name": "lstm",
+    "vocab_size": 16000,
+    "embed_dim": 256,
+    "hidden_dim": 512,
+    "num_layers": 2,
+    "dropout": 0.3,
+    "tie_weights": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "nll": 3.489224607823386,
+  "perplexity": 32.76053559232797,
+  "tokens": 1950464,
+  "split": "test",
+  "ckpt": "checkpoints/gpt_small/best.pt",
+  "model": "gpt",
+  "n_docs_tokens": 1950627
+}
