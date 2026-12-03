@@ -27,21 +27,53 @@ def load_corpus_ids(
 class LMSequenceDataset(Dataset):
     """Packed token stream cut into fixed-length language-modeling windows."""
 
-    def __init__(self, token_ids: list[int], seq_len: int):
+    def __init__(
+        self,
+        token_ids: list[int],
+        seq_len: int,
+        keep_tail: bool = False,
+        pad_id: int = 0,
+    ):
         if seq_len < 2:
             raise ValueError("seq_len must be >= 2")
+
         self.seq_len = seq_len
         tensor = torch.tensor(token_ids, dtype=torch.long)
-        n = (len(tensor) - 1) // seq_len
-        usable = n * seq_len
-        self.inputs = tensor[:usable].view(n, seq_len)
-        self.targets = tensor[1 : usable + 1].view(n, seq_len)
+
+        n_targets = max(len(tensor) - 1, 0)
+
+        # Keep or discard the incomplete final window.
+        usable = (
+            n_targets if keep_tail
+            else (n_targets // seq_len) * seq_len
+        )
+
+        inputs = tensor[:usable]
+        targets = tensor[1 : usable + 1]
+
+        # Pad the final window.
+        pad = (-usable) % seq_len
+
+        if pad:
+            inputs = torch.nn.functional.pad(
+                inputs, (0, pad), value=pad_id
+            )
+
+            targets = torch.nn.functional.pad(
+                targets, (0, pad), value=-100
+            )
+
+        self.inputs = inputs.reshape(-1, seq_len)
+        self.targets = targets.reshape(-1, seq_len)
 
     def __len__(self) -> int:
         return self.inputs.size(0)
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
-        return {"input_ids": self.inputs[idx], "labels": self.targets[idx]}
+        return {
+            "input_ids": self.inputs[idx],
+            "labels": self.targets[idx],
+        }
 
 
 class InstructDataset(Dataset):

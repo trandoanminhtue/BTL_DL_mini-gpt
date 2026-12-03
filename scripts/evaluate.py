@@ -47,6 +47,7 @@ def main() -> None:
     tok = ViTokenizer.load(Path(cfg["data"]["tokenizer_path"]) / "tokenizer.json")
     split_file = cfg["data"]["test_file"] if args.split == "test" else cfg["data"]["valid_file"]
     ids = load_corpus_ids(split_file, tok)
+    ids = [t for t in ids if t != tok.pad_id]
     ckpt = args.ckpt or _default_ckpt(cfg)
     if ckpt is None:
         raise SystemExit(
@@ -61,7 +62,7 @@ def main() -> None:
         seq_len = int(cfg["data"].get("max_seq_len", 256))
         if hasattr(model, "cfg") and hasattr(model.cfg, "n_positions"):
             seq_len = min(seq_len, int(model.cfg.n_positions))
-        ds = LMSequenceDataset(ids, seq_len)
+        ds = LMSequenceDataset(ids, seq_len, keep_tail=True, pad_id=tok.pad_id)
         loader = DataLoader(ds, batch_size=int(cfg.get("eval", {}).get("batch_size", 16)))
         metrics = perplexity_neural(model, loader, device)
 

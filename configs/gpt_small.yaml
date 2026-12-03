@@ -24,6 +24,5 @@ train:
   save_every_epochs: 1
 eval:
   batch_size: 24
-  stride: 128
 experiment:
   size_name: small

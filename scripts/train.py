@@ -19,6 +19,7 @@ from minigpt.models.ngram import NGramLM
 from minigpt.train.checkpoint import load_checkpoint, save_checkpoint
 from minigpt.train.trainer import Trainer
 from minigpt.utils import count_parameters, ensure_dir, get_device, save_json, set_seed
+from minigpt.eval.perplexity import perplexity_ngram
 
 
 def parse_args() -> argparse.Namespace:
@@ -59,11 +60,13 @@ def main() -> None:
         model.fit(ids)
         save_checkpoint(run_dir / "best.json", model)
         valid_ids = load_corpus_ids(data["valid_file"], tok)
-        nll, n = model.sequence_nll(valid_ids)
-        mean = nll / max(n, 1)
-        import math
+        metrics = perplexity_ngram(model, valid_ids)
 
-        stats = {"val_nll": mean, "val_ppl": math.exp(min(mean, 20)), "tokens": n}
+        stats = {
+            "val_nll": metrics["nll"],
+            "val_ppl": metrics["perplexity"],
+            "tokens": metrics["tokens"],
+        }
         save_json(stats, run_dir / "history.json")
         print(stats)
         return
@@ -80,7 +83,13 @@ def main() -> None:
         train_ids = load_corpus_ids(data["train_file"], tok)
         valid_ids = load_corpus_ids(data["valid_file"], tok)
         dataset = LMSequenceDataset(train_ids, seq_len)
-        valid = LMSequenceDataset(valid_ids, seq_len)
+        valid_ids = [t for t in valid_ids if t != tok.pad_id]
+        valid = LMSequenceDataset(
+            valid_ids,
+            seq_len,
+            keep_tail=True,
+            pad_id=tok.pad_id,
+        )
 
     train_loader = DataLoader(
         dataset,

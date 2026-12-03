@@ -154,18 +154,40 @@ class Trainer:
     def evaluate(self) -> tuple[float, float]:
         if self.valid_loader is None:
             return float("nan"), float("nan")
+
         self.model.eval()
+
         total = 0.0
         n = 0
+
         for batch in self.valid_loader:
-            input_ids = batch["input_ids"].to(self.device, non_blocking=True)
-            labels = batch["labels"].to(self.device, non_blocking=True)
+            input_ids = batch["input_ids"].to(
+                self.device, non_blocking=True
+            )
+
+            labels = batch["labels"].to(
+                self.device, non_blocking=True
+            )
+
+            # Count valid target tokens.
+            n_tokens = int((labels != -100).sum().item())
+
+            if n_tokens == 0:
+                continue
+
             with torch.amp.autocast("cuda", enabled=self.use_amp):
                 out = self.model(input_ids, labels=labels)
-            total += float(out["loss"].detach().cpu()) * input_ids.size(0)
-            n += input_ids.size(0)
+
+            total += float(
+                out["loss"].detach().cpu()
+            ) * n_tokens
+
+            n += n_tokens
+
         if n == 0:
-            raise ValueError("Validation dataset is empty.")
+            raise ValueError("No valid tokens for validation.")
+
         mean_loss = total / n
         ppl = math.exp(min(mean_loss, 20))
+
         return mean_loss, ppl
