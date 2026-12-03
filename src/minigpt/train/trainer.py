@@ -115,7 +115,9 @@ class Trainer:
                     pbar.set_postfix(loss=f"{running / n_batches:.4f}", lr=f"{cur_lr:.2e}")
                     if max_steps and self.global_step >= int(max_steps):
                         break
-            train_loss = running / max(n_batches, 1)
+            if n_batches == 0:
+                raise ValueError("Training dataset is empty.")
+            train_loss = running / n_batches
             val_loss, val_ppl = self.evaluate()
             row = {
                 "epoch": epoch,
@@ -162,6 +164,8 @@ class Trainer:
                 out = self.model(input_ids, labels=labels)
             total += float(out["loss"].detach().cpu()) * input_ids.size(0)
             n += input_ids.size(0)
-        mean_loss = total / max(n, 1)
+        if n == 0:
+            raise ValueError("Validation dataset is empty.")
+        mean_loss = total / n
         ppl = math.exp(min(mean_loss, 20))
         return mean_loss, ppl
