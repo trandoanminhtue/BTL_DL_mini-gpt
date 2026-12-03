@@ -108,3 +108,50 @@ def test_prepare_corpus_no_article_leakage(
     )
 
     assert actual == expected
+
+def test_eval_keeps_all_target_tokens():
+    ids = list(range(1, 601))
+
+    ds = LMSequenceDataset(
+        ids,
+        seq_len=256,
+        keep_tail=True,
+        pad_id=0,
+    )
+
+    assert len(ds) == 3
+
+    # Check padding in the final window.
+    assert ds[-1]["input_ids"].tolist() == (
+        ids[512:-1] + [0] * 169
+    )
+
+    assert ds[-1]["labels"].tolist() == (
+        ids[513:] + [-100] * 169
+    )
+
+    # Check that every target token is preserved.
+    targets = ds.targets[ds.targets != -100].tolist()
+
+    assert targets == ids[1:]
+    assert len(targets) == 599
+
+    # Training behavior remains unchanged.
+    assert len(LMSequenceDataset(ids, seq_len=256)) == 2
+
+
+def test_eval_short_and_empty_sequences():
+    ds = LMSequenceDataset(
+        [10, 20, 30],
+        seq_len=4,
+        keep_tail=True,
+        pad_id=0,
+    )
+
+    assert ds[0]["input_ids"].tolist() == [10, 20, 0, 0]
+    assert ds[0]["labels"].tolist() == [20, 30, -100, -100]
+
+    for ids in ([], [10]):
+        assert len(
+            LMSequenceDataset(ids, 4, keep_tail=True)
+        ) == 0

@@ -16,6 +16,10 @@ from minigpt.generate.sampler import GenerationConfig, generate
 from minigpt.models.factory import build_model
 from minigpt.train.checkpoint import load_checkpoint
 from minigpt.utils import get_device, set_seed
+from minigpt.train.checkpoint import (
+    load_checkpoint,
+    get_checkpoint_tokenizer_path,
+)
 
 
 def parse_args() -> argparse.Namespace:

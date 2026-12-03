@@ -16,6 +16,10 @@ from minigpt.data.tokenizer import ViTokenizer
 from minigpt.generate.sampler import GenerationConfig, generate
 from minigpt.train.checkpoint import load_checkpoint
 from minigpt.utils import get_device, save_json, set_seed, write_text_lines
+from minigpt.train.checkpoint import (
+    load_checkpoint,
+    get_checkpoint_tokenizer_path,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -33,7 +37,9 @@ def main() -> None:
     cfg = load_config(args.config)
     set_seed(int(cfg.get("seed", 42)))
     device = get_device(cfg.get("device", "auto"))
-    tok = ViTokenizer.load(Path(cfg["data"]["tokenizer_path"]) / "tokenizer.json")
+    tok = ViTokenizer.load(
+        get_checkpoint_tokenizer_path(args.ckpt)
+    )
     model, _ = load_checkpoint(args.ckpt, device=device)
     ids = torch.tensor(
         [[tok.bos_id] + tok.encode(args.prompt, add_special=False)],
@@ -63,9 +69,24 @@ def main() -> None:
         texts.append(f"T={temp} k={top_k} p={top_p}\n{text}\n")
         print(rec)
 
-    out_dir = Path(args.out_dir)
-    save_json(rows, out_dir / "sampling_sweep.json")
-    write_text_lines(texts, out_dir / "sampling_sweep.txt")
+    ckpt_path = Path(args.ckpt)
+    run_name = ckpt_path.resolve().parent.name
+    checkpoint_name = ckpt_path.stem
+
+    out_dir = Path(args.out_dir) / run_name / checkpoint_name
+
+    json_path = out_dir / "sampling_sweep.json"
+    text_path = out_dir / "sampling_sweep.txt"
+
+    if json_path.exists() or text_path.exists():
+        raise FileExistsError(
+            f"Sampling results already exist in {out_dir}. "
+            "Please specify a different --out-dir."
+        )
+
+    save_json(rows, json_path)
+    write_text_lines(texts, text_path)
+
     print(f"Wrote {out_dir}")
 
 
