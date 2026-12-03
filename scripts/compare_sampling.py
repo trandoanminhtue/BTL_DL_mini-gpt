@@ -16,6 +16,10 @@ from minigpt.data.tokenizer import ViTokenizer
 from minigpt.generate.sampler import GenerationConfig, generate
 from minigpt.train.checkpoint import load_checkpoint
 from minigpt.utils import get_device, save_json, set_seed, write_text_lines
+from minigpt.train.checkpoint import (
+    load_checkpoint,
+    get_checkpoint_tokenizer_path,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -33,7 +37,9 @@ def main() -> None:
     cfg = load_config(args.config)
     set_seed(int(cfg.get("seed", 42)))
     device = get_device(cfg.get("device", "auto"))
-    tok = ViTokenizer.load(Path(cfg["data"]["tokenizer_path"]) / "tokenizer.json")
+    tok = ViTokenizer.load(
+        get_checkpoint_tokenizer_path(args.ckpt)
+    )
     model, _ = load_checkpoint(args.ckpt, device=device)
     ids = torch.tensor(
         [[tok.bos_id] + tok.encode(args.prompt, add_special=False)],

@@ -17,6 +17,10 @@ from minigpt.eval.perplexity import perplexity_neural, perplexity_ngram
 from minigpt.models.ngram import NGramLM
 from minigpt.train.checkpoint import load_checkpoint
 from minigpt.utils import get_device, save_json
+from minigpt.train.checkpoint import (
+    load_checkpoint,
+    get_checkpoint_tokenizer_path,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -44,16 +48,24 @@ def main() -> None:
     args = parse_args()
     cfg = load_config(args.config)
     device = get_device(cfg.get("device", "auto"))
-    tok = ViTokenizer.load(Path(cfg["data"]["tokenizer_path"]) / "tokenizer.json")
-    split_file = cfg["data"]["test_file"] if args.split == "test" else cfg["data"]["valid_file"]
-    ids = load_corpus_ids(split_file, tok)
-    ids = [t for t in ids if t != tok.pad_id]
     ckpt = args.ckpt or _default_ckpt(cfg)
     if ckpt is None:
         raise SystemExit(
             "No checkpoint. Train the model first, then re-run evaluate.\n"
             "Neural: checkpoints/<run>/best.pt   n-gram: checkpoints/ngram/best.json"
         )
+    tok = ViTokenizer.load(
+        get_checkpoint_tokenizer_path(ckpt)
+    )
+
+    split_file = (
+        cfg["data"]["test_file"]
+        if args.split == "test"
+        else cfg["data"]["valid_file"]
+    )
+
+    ids = load_corpus_ids(split_file, tok)
+    ids = [t for t in ids if t != tok.pad_id]
 
     model, extra = load_checkpoint(ckpt, device=device)
     if isinstance(model, NGramLM):
