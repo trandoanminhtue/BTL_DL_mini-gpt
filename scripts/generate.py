@@ -42,13 +42,6 @@ def main() -> None:
     cfg = load_config(args.config)
     set_seed(args.seed)
     device = get_device(cfg.get("device", "auto"))
-    tok_path = Path(cfg["data"]["tokenizer_path"]) / "tokenizer.json"
-    if not tok_path.is_file():
-        raise SystemExit(
-            f"Tokenizer not found: {tok_path}\n"
-            "Run: python scripts/prepare_corpus.py --source sample && python scripts/train_tokenizer.py"
-        )
-    tok = ViTokenizer.load(tok_path)
     gcfg_raw = cfg.get("generation", {})
     gcfg = GenerationConfig(
         max_new_tokens=args.max_new_tokens or int(gcfg_raw.get("max_new_tokens", 80)),
@@ -75,6 +68,15 @@ def main() -> None:
                 "No checkpoint found. Train first, pass --ckpt, or use --untrained for a dry run.\n"
                 f"Looked for: {default_pt}"
             )
+
+    if args.untrained:
+        tok_path = Path(
+            cfg["data"]["tokenizer_path"]
+        ) / "tokenizer.json"
+    else:
+        tok_path = get_checkpoint_tokenizer_path(ckpt)
+
+    tok = ViTokenizer.load(tok_path)
 
     if args.untrained:
         cfg["model"]["vocab_size"] = tok.vocab_size
