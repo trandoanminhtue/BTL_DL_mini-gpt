@@ -91,9 +91,13 @@ def download_wikipedia_vi(
         cache_dir=str(cache_dir) if cache_dir else None,
     )
     docs: list[str] = []
+    seen = set()
     for i, row in enumerate(ds):
         if i >= max_articles:
             break
-        text = row.get("text") or row.get("content") or ""
-        docs.extend(split_paragraphs(str(text), min_chars=min_chars))
+        text = str(row.get("text") or row.get("content") or "")
+        key = tuple(split_paragraphs(text, min_chars=min_chars))
+        if key and key not in seen:
+            docs.append(text)
+            seen.add(key)
     return docs

@@ -13,6 +13,7 @@ from minigpt.data.corpus import (
     download_wikipedia_vi,
     load_local_corpus,
     split_corpus,
+    split_paragraphs,
     write_splits,
 )
 from minigpt.utils import save_json, set_seed
@@ -54,6 +55,21 @@ def main() -> None:
         valid_ratio=float(data["valid_ratio"]),
         seed=int(cfg.get("seed", 42)),
     )
+    if args.source == "wikipedia":
+        train = [
+            p for doc in train
+            for p in split_paragraphs(doc, min_chars)
+        ]
+
+        valid = [
+            p for doc in valid
+            for p in split_paragraphs(doc, min_chars)
+        ]
+
+        test = [
+            p for doc in test
+            for p in split_paragraphs(doc, min_chars)
+        ]
     paths = write_splits(train, valid, test, data["processed_dir"])
     stats = {
         "source": args.source,
