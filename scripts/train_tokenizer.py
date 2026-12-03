@@ -21,9 +21,6 @@ def main() -> None:
     data = cfg["data"]
     tcfg = cfg["tokenizer"]
     files = [data["train_file"]]
-    extra = Path(data["processed_dir"]) / "valid.txt"
-    if extra.is_file():
-        files.append(extra)
     tok = train_bpe_tokenizer(
         files=files,
         vocab_size=int(tcfg["vocab_size"]),
