@@ -85,17 +85,24 @@ class Trainer:
             running = 0.0
             n_batches = 0
             self.optimizer.zero_grad(set_to_none=True)
+            # FIX 1: Number of batches in this epoch.
+            num_batches = len(self.train_loader)
             pbar = tqdm(self.train_loader, desc=f"epoch {epoch}/{epochs}")
             for i, batch in enumerate(pbar, start=1):
                 input_ids = batch["input_ids"].to(self.device, non_blocking=True)
                 labels = batch["labels"].to(self.device, non_blocking=True)
+                # FIX 2: Normalize by the actual accumulation group size.
+                group_start = ((i - 1) // accum) * accum
+                group_size = min(accum, num_batches - group_start)
+
                 with torch.amp.autocast("cuda", enabled=self.use_amp):
                     out = self.model(input_ids, labels=labels)
-                    loss = out["loss"] / accum
+                    loss = out["loss"] / group_size
                 self.scaler.scale(loss).backward()
                 running += float(out["loss"].detach().cpu())
                 n_batches += 1
-                if i % accum == 0:
+                # FIX 3: Update even when the final group is incomplete.
+                if i % accum == 0 or i == num_batches:
                     self.scaler.unscale_(self.optimizer)
                     torch.nn.utils.clip_grad_norm_(self.model.parameters(), clip)
                     cur_lr = _cosine_lr(self.global_step, warmup, total_steps, lr, min_lr)
