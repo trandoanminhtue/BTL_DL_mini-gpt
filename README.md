@@ -14,9 +14,9 @@ data/tokenizer/        # tokenizer.json — tạo bằng script
 src/minigpt/
   models/              # gpt.py, lstm.py, ngram.py
   data/                # corpus, BPE, dataset packed + SFT
-  train/               # AdamW trainer, checkpoint
-  generate/            # temperature, top-k, top-p
-  eval/                # perplexity
+  train/               # Adaperature, top-k, top-p
+  eval/                # permW trainer, checkpoint
+  generate/            # templexity
 scripts/               # CLI: prepare, tokenizer, train, eval, generate, plots
 tests/                 # Kiểm tra forward / packing / YAML (không cần GPU)
 papers/                # proposal, milestone, final (template ACL)

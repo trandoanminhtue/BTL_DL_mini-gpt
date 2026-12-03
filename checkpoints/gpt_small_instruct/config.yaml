@@ -1,0 +1,68 @@
+seed: 42
+device: auto
+output_dir: outputs
+checkpoint_dir: checkpoints
+log_interval: 50
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  tokenizer_path: data/tokenizer
+  sample_path: data/sample/corpus.txt
+  train_file: data/processed/train.txt
+  valid_file: data/processed/valid.txt
+  test_file: data/processed/test.txt
+  max_seq_len: 256
+  train_ratio: 0.9
+  valid_ratio: 0.05
+  hf_dataset: wikimedia/wikipedia
+  hf_config: 20231101.vi
+  max_articles: 20000
+  min_chars: 80
+  instruct_file: data/sample/instruct.jsonl
+tokenizer:
+  vocab_size: 16000
+  min_frequency: 2
+  special_tokens:
+  - <pad>
+  - <unk>
+  - <bos>
+  - <eos>
+  - <ins>
+  - <sep>
+generation:
+  max_new_tokens: 80
+  temperature: 0.8
+  top_k: 50
+  top_p: 0.9
+  repetition_penalty: 1.1
+model:
+  name: gpt
+  vocab_size: 16000
+  n_layer: 8
+  n_head: 6
+  n_embd: 384
+  n_positions: 256
+  dropout: 0.1
+  bias: true
+  tie_weights: true
+train:
+  epochs: 3
+  batch_size: 8
+  grad_accum: 4
+  lr: 5.0e-05
+  min_lr: 3.0e-05
+  weight_decay: 0.1
+  warmup_steps: 50
+  max_steps: null
+  grad_clip: 1.0
+  amp: true
+  save_every_epochs: 1
+  freeze_embeddings: false
+eval:
+  batch_size: 24
+  stride: 128
+experiment:
+  size_name: small
+instruct:
+  checkpoint: checkpoints/gpt_small/best.pt
+  response_only_loss: true

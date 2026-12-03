@@ -1,0 +1,15 @@
+{
+  "n_params": 7321088,
+  "device": "cuda",
+  "model": {
+    "name": "gpt",
+    "vocab_size": 16000,
+    "n_layer": 4,
+    "n_head": 4,
+    "n_embd": 256,
+    "n_positions": 256,
+    "dropout": 0.1,
+    "bias": true,
+    "tie_weights": true
+  }
+}
