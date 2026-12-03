@@ -88,10 +88,23 @@ class NGramLM:
         if self.smoothing == "laplace":
             p = self._prob_ngram(tuple(context), token, self.order)
             return float(np.log(max(p, 1e-12)))
+        ctx = tuple(context)
         p = 0.0
+        weight_sum = 0.0
         for k, lam in enumerate(self.lambdas, start=1):
-            p += lam * self._prob_ngram(tuple(context), token, k)
-        return float(np.log(max(p, 1e-12)))
+            # Skip orders whose context is unavailable or unseen.
+            if k > 1:
+                if len(ctx) < k - 1:
+                    continue
+                if self.context_totals[k - 1][ctx[-(k - 1):]] == 0:
+                    continue
+            p += lam * self._prob_ngram(ctx, token, k)
+            weight_sum += lam
+
+        # Renormalize over available orders; back off to unigram if all
+        # available orders have zero interpolation weight.
+        p = p / weight_sum if weight_sum > 0 else self._prob_ngram(ctx, token, 1)
+        return float(np.log(p)) if p > 0 else float("-inf")
 
     def sequence_nll(self, token_ids: list[int]) -> tuple[float, int]:
         tokens = [t for t in token_ids if t != self.pad_id]
