@@ -66,16 +66,37 @@ def main() -> None:
         loader = DataLoader(ds, batch_size=int(cfg.get("eval", {}).get("batch_size", 16)))
         metrics = perplexity_neural(model, loader, device)
 
+    ckpt_path = Path(ckpt)
+    run_name = ckpt_path.resolve().parent.name
+
+    checkpoint_name = ckpt_path.stem
+
     metrics.update(
         {
             "split": args.split,
             "ckpt": str(ckpt),
             "model": cfg["model"]["name"],
+            "run_name": run_name,
             "n_docs_tokens": len(ids),
         }
     )
+
     print(metrics)
-    out = Path(args.out) if args.out else Path("outputs") / f"ppl_{cfg['model']['name']}_{args.split}.json"
+
+    output_dir = Path(cfg.get("output_dir", "outputs"))
+
+    out = (
+        Path(args.out)
+        if args.out
+        else output_dir / f"ppl_{run_name}_{checkpoint_name}_{args.split}.json"
+    )
+
+    if out.exists():
+        raise FileExistsError(
+            f"Evaluation result already exists: {out}. "
+            "Please specify a different --out."
+        )
+
     save_json(metrics, out)
     print(f"Wrote {out}")
 

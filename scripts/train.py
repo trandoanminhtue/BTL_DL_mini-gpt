@@ -40,12 +40,20 @@ def main() -> None:
     tok = ViTokenizer.load(Path(data["tokenizer_path"]) / "tokenizer.json")
     cfg["model"]["vocab_size"] = tok.vocab_size
     name = cfg["model"]["name"]
-    run_name = args.run_name or name
-    if cfg.get("experiment", {}).get("size_name"):
-        run_name = f"{name}_{cfg['experiment']['size_name']}"
+    size = cfg.get("experiment", {}).get("size_name")
+    default_run_name = f"{name}_{size}" if size else name
     if args.instruct:
-        run_name = f"{run_name}_instruct"
-    run_dir = ensure_dir(Path(cfg.get("checkpoint_dir", "checkpoints")) / run_name)
+        default_run_name = f"{default_run_name}_instruct"
+    run_name = args.run_name or default_run_name
+    run_dir = Path(
+        cfg.get("checkpoint_dir", "checkpoints")
+    ) / run_name
+    if run_dir.exists():
+        raise FileExistsError(
+            f"Run already exists: {run_dir}. "
+            "Please choose a different --run-name."
+        )
+    run_dir.mkdir(parents=True, exist_ok=False)
     save_config(cfg, run_dir / "config.yaml")
 
     seq_len = int(data.get("max_seq_len", 256))

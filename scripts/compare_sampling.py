@@ -63,9 +63,24 @@ def main() -> None:
         texts.append(f"T={temp} k={top_k} p={top_p}\n{text}\n")
         print(rec)
 
-    out_dir = Path(args.out_dir)
-    save_json(rows, out_dir / "sampling_sweep.json")
-    write_text_lines(texts, out_dir / "sampling_sweep.txt")
+    ckpt_path = Path(args.ckpt)
+    run_name = ckpt_path.resolve().parent.name
+    checkpoint_name = ckpt_path.stem
+
+    out_dir = Path(args.out_dir) / run_name / checkpoint_name
+
+    json_path = out_dir / "sampling_sweep.json"
+    text_path = out_dir / "sampling_sweep.txt"
+
+    if json_path.exists() or text_path.exists():
+        raise FileExistsError(
+            f"Sampling results already exist in {out_dir}. "
+            "Please specify a different --out-dir."
+        )
+
+    save_json(rows, json_path)
+    write_text_lines(texts, text_path)
+
     print(f"Wrote {out_dir}")
 
 
