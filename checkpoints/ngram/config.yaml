@@ -48,5 +48,4 @@ model:
 train:
   epochs: 1
   batch_size: 1
-eval:
-  stride: 1
+eval: null
