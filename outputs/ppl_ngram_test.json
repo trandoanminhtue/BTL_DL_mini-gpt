@@ -1,9 +1,0 @@
-{
-  "nll": 4.529240126515652,
-  "perplexity": 92.68810308407164,
-  "tokens": 1950626,
-  "split": "test",
-  "ckpt": "checkpoints/ngram/best.json",
-  "model": "ngram",
-  "n_docs_tokens": 1950627
-}

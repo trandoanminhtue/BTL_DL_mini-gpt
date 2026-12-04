@@ -1,0 +1,36 @@
+T=0.0 k=None p=None
+Ngày xửa ngày xưa, người ta đã dùng một chiếc xe đạp để đi qua các cửa sổ. Người ta dùng một chiếc xe đạp để đi qua các cửa sổ.
+T=0.0 k=None p=0.9
+Ngày xửa ngày xưa, người ta đã dùng một chiếc xe đạp để đi qua các cửa sổ. Người ta dùng một chiếc xe đạp để đi qua các cửa sổ.
+T=0.0 k=20 p=None
+Ngày xửa ngày xưa, người ta đã dùng một chiếc xe đạp để đi qua các cửa sổ. Người ta dùng một chiếc xe đạp để đi qua các cửa sổ.
+T=0.0 k=20 p=0.9
+Ngày xửa ngày xưa, người ta đã dùng một chiếc xe đạp để đi qua các cửa sổ. Người ta dùng một chiếc xe đạp để đi qua các cửa sổ.
+T=0.0 k=50 p=None
+Ngày xửa ngày xưa, người ta đã dùng một chiếc xe đạp để đi qua các cửa sổ. Người ta dùng một chiếc xe đạp để đi qua các cửa sổ.
+T=0.0 k=50 p=0.9
+Ngày xửa ngày xưa, người ta đã dùng một chiếc xe đạp để đi qua các cửa sổ. Người ta dùng một chiếc xe đạp để đi qua các cửa sổ.
+T=0.7 k=None p=None
+Ngày xửa ngày xưa, lại thấy vào buổi sáng, ông đã nhận ra rằng ông không thể kể đến chuyện gì nữa. Ông nói với các nhà báo người Anh như John F. W. Taylor, và Charles E. W. Taylor.
+T=0.7 k=None p=0.9
+Ngày xửa ngày xưa, nhiều người đã bị thương nặng bởi người dân địa phương và các con người khác. Người Việt ở đây có những người bị thương nặng nề, tàn bạo và bất công.
+T=0.7 k=20 p=None
+Ngày xửa ngày xưa, người ta thường dùng các loại hoa văn, các loại hoa văn khác nhau để làm đồ trang sức.
+T=0.7 k=20 p=0.9
+Ngày xửa ngày xưa, người dân ở đây đã xây dựng một ngôi nhà bằng đá cẩm thạch, một phần lớn diện tích đất của các xã phía tây huyện Thanh Hóa.
+T=0.7 k=50 p=None
+Ngày xửa ngày xưa, ngày ấy, không muốn đi vào cái nón, trong rừng, cứ mỗi lần đi chơi ở cửa nhà để có gió, không còn mưa, thì không kể khí lạnh. Hôm ấy, trong rừng, trời lặn như không có mây, rồi lại ra sao, rồi bắt cá voi trên lưng.
+T=0.7 k=50 p=0.9
+Ngày xửa ngày xưa, người ta nói rằng một con chó đã được tìm thấy trong một ngôi mộ lớn ở phía đông thành phố Paris. Sau đó, có thể ông tìm thấy hai con chó đã được tìm thấy ở khu vực này, còn có một con chó đã bị nhốt vào ngày xưa.
+T=1.0 k=None p=None
+Ngày xửa ngày xưa, tệp tệp Mây chính thức xuất hiện một) chỉ 840.5.2.ese ra khỏi website, anh ta biết bảng tính là bất kỳ dòngip nào; biết bảng tính 20.1.2 Sless chỉ có vài trang encôp: 2 băng không thứ. Chú tin rằng
+T=1.0 k=None p=0.9
+Ngày xửa ngày xưa, Lã hậu ra lệnh cho một người họ Lã sinh được mình là Lã thị trở về quê sống. Nhưng Lã thị trở thành người phụ trách của Lã hậu và Lã hậu cùng hàng vạn người, Lưu Tú nhân lúc nhìn thấy nhau với các cung phi Trung Quốc. Lưu Cơ đang tìm tòi thì
+T=1.0 k=20 p=None
+Ngày xửa ngày xưa, ngày xưa được biết đến nhiều nhất trong lịch sử Việt Nam. Trong thời gian này (1850–1900) có các sách viết về thời kỳ này. Các văn tự thời Nguyễn đã làm cho người Việt bị thất lạc.
+T=1.0 k=20 p=0.9
+Ngày xửa ngày xưa, ngày nay là ngày giỗ tổ của vua chúa Trịnh Tráng (ngày nay được tổ chức tại đền thờ ở phường Nam Định, Hà Nội).
+T=1.0 k=50 p=None
+Ngày xửa ngày xưa, ngày hôm nay nhân dịp Tết còn một trong những dịp diễn ra tại làng xã Phú Yên, thành phố Đà Nẵng.
+T=1.0 k=50 p=0.9
+Ngày xửa ngày xưa, quân Nguyên lại đánh quân Chiêm Thành, quân Chiêm Thành rút về. Đại Việt vương Phụ chính Trần Quốc Tuấn sai người bắt sống vua Chiêm. Tháng 9 âm lịch năm 1370, đại quân của Chiêm Thành thua to, quân Chiêm Thành đã tan rã hoàn toàn và bị quân Chiêm đốt phá ở

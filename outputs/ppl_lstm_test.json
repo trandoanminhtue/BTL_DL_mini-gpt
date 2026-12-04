@@ -1,9 +1,0 @@
-{
-  "nll": 4.167899549468983,
-  "perplexity": 64.5796631605656,
-  "tokens": 1950464,
-  "split": "test",
-  "ckpt": "checkpoints/lstm/best.pt",
-  "model": "lstm",
-  "n_docs_tokens": 1950627
-}
