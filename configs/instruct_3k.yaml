@@ -1,0 +1,11 @@
+# Instruction-tuning on 3,000 Vietnamese Alpaca samples (bkai-foundation-models/vi-alpaca)
+_base: configs/instruct.yaml
+data:
+  instruct_file: data/processed/instruct_vi_3k.jsonl
+  max_seq_len: 256
+train:
+  epochs: 3
+  batch_size: 8
+  grad_accum: 4
+  lr: 0.00005
+  warmup_steps: 50
