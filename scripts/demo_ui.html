@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-GPT tiếng Việt — Interactive Lab</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #2b384e;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-block p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .badge strong { color: var(--text); }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    button:hover { border-color: var(--accent); background: #26354d; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Benchmark strip */
+    .bench-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .bench-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .bench-card.highlight { border-color: rgba(56, 189, 248, 0.6); }
+    .bench-name { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .bench-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .bench-ppl {
+      margin-top: 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .bench-ppl span { font-size: 0.74rem; color: var(--muted); font-weight: 500; }
+
+    /* Figures drawer */
+    .figures-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .figures-panel.open { display: block; }
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .figure-box {
+      background: #fff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .figure-box img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .figure-box .cap { font-size: 0.82rem; font-weight: 600; margin-top: 6px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 18px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 9px;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .subnote { font-size: 0.83rem; color: var(--muted); margin: 0 0 12px; }
+
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+    .pill {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .pill:hover { color: var(--text); }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .chk-item input { margin-top: 3px; }
+    .chk-title { font-size: 0.86rem; font-weight: 600; color: var(--text); }
+    .chk-note { font-size: 0.74rem; color: var(--muted); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .result-title { font-weight: 700; font-size: 0.95rem; }
+    .metric-pill {
+      font-size: 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--green);
+      white-space: nowrap;
+    }
+    .gen-text {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .gen-prompt { color: var(--muted); }
+    .gen-cont { color: #f8fafc; font-weight: 500; }
+    .loading { color: var(--amber); font-size: 0.85rem; }
+    .error-msg { color: var(--red); font-size: 0.85rem; }
+
+    /* Token chips */
+    .token-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tok-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .tok-chip small { font-size: 0.68rem; color: var(--muted); }
+
+    /* Probability bars */
+    .prob-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .prob-tok {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prob-track {
+      height: 16px;
+      background: var(--bg);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .prob-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+    }
+    .prob-pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
+
+    /* Sliders */
+    .slider-group { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+    .slider-head strong { color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    /* Attention Heatmap */
+    .attn-wrap { overflow-x: auto; padding-bottom: 8px; }
+    .attn-table { border-collapse: collapse; margin-top: 10px; font-size: 0.74rem; }
+    .attn-table th, .attn-table td {
+      border: 1px solid #1e293b;
+      text-align: center;
+      padding: 0;
+    }
+    .attn-table th {
+      padding: 4px 6px;
+      color: var(--muted);
+      font-weight: 600;
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .attn-cell {
+      width: 30px;
+      height: 30px;
+      font-size: 0.65rem;
+      cursor: crosshair;
+      user-select: none;
+    }
+    .attn-masked {
+      background: #090d16 !important;
+      color: #334155 !important;
+    }
+    .attn-inspector {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>Mini-GPT tiếng Việt — Interactive Model Lab</h1>
+        <p>Trực quan hóa so sánh <strong>n-gram</strong> vs <strong>LSTM</strong> vs <strong>Mini-GPT</strong>, phân phối xác suất Next-Token, Sampling &amp; Causal Attention (chạy local từ checkpoints V2).</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge">Thiết bị: <strong id="device-label">...</strong></span>
+        <button id="toggle-figures-btn" type="button">Xem biểu đồ Training &amp; Scaling</button>
+      </div>
+    </header>
+
+    <div id="bench-strip" class="bench-strip"></div>
+
+    <div id="figures-panel" class="figures-panel">
+      <div class="figures-grid" id="figures-grid"></div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="arena">1. Đấu trường mô hình</button>
+      <button class="tab-btn" data-tab="xray">2. X-Quang Next-Token &amp; BPE</button>
+      <button class="tab-btn" data-tab="sampling">3. Phòng thí nghiệm Sampling</button>
+      <button class="tab-btn" data-tab="attention">4. Causal Attention Heatmap</button>
+    </nav>
+
+    <!-- TAB 1: MODEL ARENA -->
+    <section id="tab-arena" class="tab-pane active">
+      <div class="panel">
+        <h2 class="panel-title">So sánh sinh văn bản song song giữa các kiến trúc</h2>
+        <p class="subnote">Gợi ý thuyết trình: dùng câu mồi miền Wikipedia để quan sát sự khác biệt mạch lạc giữa n-gram, LSTM và các cỡ Mini-GPT.</p>
+
+        <label for="arena-prompt">Câu mồi (Prompt)</label>
+        <textarea id="arena-prompt" rows="2">Hà Nội là thủ đô của</textarea>
+        <div class="presets" id="arena-presets"></div>
+
+        <label>Chọn mô hình tham gia (tải lười khi bấm chạy)</label>
+        <div class="checkbox-grid" id="arena-models"></div>
+
+        <div class="controls-row">
+          <div><label for="arena-max-tokens">Max new tokens</label><input id="arena-max-tokens" type="number" value="40" min="5" max="150" /></div>
+          <div><label for="arena-temp">Temperature</label><input id="arena-temp" type="number" value="0.7" min="0" max="2" step="0.1" /></div>
+          <div><label for="arena-topk">Top-k (0 = tắt)</label><input id="arena-topk" type="number" value="50" min="0" max="500" /></div>
+          <div><label for="arena-topp">Top-p (1 = tắt)</label><input id="arena-topp" type="number" value="0.9" min="0.1" max="1" step="0.05" /></div>
+          <div><label for="arena-rep">Repetition penalty</label><input id="arena-rep" type="number" value="1.1" min="1" max="2" step="0.05" /></div>
+          <div><label for="arena-seed">Seed</label><input id="arena-seed" type="number" value="42" /></div>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; gap: 10px; align-items: center;">
+          <button id="arena-run-btn" class="primary" type="button">Chạy so sánh</button>
+          <span id="arena-status" class="subnote" style="margin: 0;"></span>
+        </div>
+      </div>
+
+      <div id="arena-results" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 2: NEXT-TOKEN X-RAY -->
+    <section id="tab-xray" class="tab-pane">
+      <div class="panel">
+        <h2 class="panel-title">X-Quang BPE Tokenizer &amp; Phân phối xác suất từ tiếp theo</h2>
+        <p class="subnote">Mở hộp đen của mô hình: xem câu được tách thành subword BPE như thế nào và Top-10 token ứng viên được gán xác suất ra sao.</p>
+
+        <label for="xray-prompt">Câu bỏ lửng</label>
+        <input id="xray-prompt" type="text" value="Sông Hồng chảy qua thành phố" />
+        <div class="presets" id="xray-presets"></div>
+
+        <div class="controls-row">
+          <div>
+            <label for="xray-model-a">Mô hình A</label>
+            <select id="xray-model-a"></select>
+          </div>
+          <div>
+            <label for="xray-model-b">Mô hình B (so sánh)</label>
+            <select id="xray-model-b"></select>
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Temperature</span><strong id="xray-temp-val">1.0</strong></div>
+            <input id="xray-temp" type="range" min="0.1" max="1.8" step="0.1" value="1.0" />
+          </div>
+          <div>
+            <label for="xray-topk">Top-K hiển thị</label>
+            <input id="xray-topk" type="number" value="10" min="5" max="20" />
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <button id="xray-run-btn" class="primary" type="button">Phân tích Next-Token</button>
+        </div>
+      </div>
+
+      <div class="panel" id="xray-tokens-panel" style="display: none;">
+        <div class="panel-title">Tách từ Byte-level BPE (Subword Tokens)</div>
+        <div id="xray-tokens" class="token-chips"></div>
+      </div>
+
+      <div id="xray-results" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 3: SAMPLING LAB -->
+    <section id="tab-sampling" class="tab-pane">
+      <div class="panel">
+        <h2 class="panel-title">Phòng thí nghiệm giải mã (Decoding / Sampling Lab)</h2>
+        <p class="subnote">Thay đổi các tham số Sampling để thấy trực tiếp lỗi lặp từ khi Greedy (`T=0`), sự mạch lạc khi cân bằng (`T=0.7, top-p=0.9`), và sự lạc đề khi Temperature quá cao.</p>
+
+        <div class="controls-row">
+          <div style="grid-column: span 2;">
+            <label for="samp-prompt">Câu mồi</label>
+            <input id="samp-prompt" type="text" value="Ngày xửa ngày xưa," />
+          </div>
+          <div>
+            <label for="samp-model">Mô hình</label>
+            <select id="samp-model"></select>
+          </div>
+          <div>
+            <label for="samp-max-tokens">Max tokens</label>
+            <input id="samp-max-tokens" type="number" value="50" min="10" max="150" />
+          </div>
+        </div>
+
+        <div class="presets" id="samp-presets"></div>
+
+        <div class="controls-row" style="margin-top: 12px;">
+          <div class="slider-group">
+            <div class="slider-head"><span>Temperature</span><strong id="samp-temp-val">0.7</strong></div>
+            <input id="samp-temp" type="range" min="0.0" max="1.5" step="0.05" value="0.7" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Top-k (0 = tắt)</span><strong id="samp-topk-val">50</strong></div>
+            <input id="samp-topk" type="range" min="0" max="100" step="5" value="50" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Top-p</span><strong id="samp-topp-val">0.9</strong></div>
+            <input id="samp-topp" type="range" min="0.1" max="1.0" step="0.05" value="0.9" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Repetition Penalty</span><strong id="samp-rep-val">1.1</strong></div>
+            <input id="samp-rep" type="range" min="1.0" max="1.5" step="0.05" value="1.1" />
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" onclick="applySamplingPreset(0.0, 0, 1.0, 1.0)">Preset: Greedy (T=0 — dễ lặp)</button>
+          <button type="button" onclick="applySamplingPreset(0.7, 50, 0.9, 1.1)">Preset: Cân bằng (T=0.7 — tối ưu)</button>
+          <button type="button" onclick="applySamplingPreset(1.3, 0, 1.0, 1.0)">Preset: Sáng tạo cao (T=1.3 — dễ lạc đề)</button>
+          <button id="samp-run-one-btn" class="primary" type="button">Sinh theo thanh trượt</button>
+          <button id="samp-sweep-btn" type="button">So sánh cả 3 chiến lược cùng lúc</button>
+        </div>
+      </div>
+
+      <div id="samp-results" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 4: CAUSAL ATTENTION HEATMAP -->
+    <section id="tab-attention" class="tab-pane">
+      <div class="panel">
+        <h2 class="panel-title">Trực quan hóa Causal Self-Attention (Mặt nạ tam giác dưới)</h2>
+        <p class="subnote">Mỗi hàng là token hiện tại (Query), mỗi cột là token được chú ý (Key). Ô tối góc trên bên phải có trọng số <strong>0%</strong> vì Causal Mask ngăn mô hình nhìn trộm tương lai.</p>
+
+        <div class="controls-row">
+          <div style="grid-column: span 2;">
+            <label for="attn-prompt">Câu ngắn (tối đa ~40 tokens để dễ quan sát)</label>
+            <input id="attn-prompt" type="text" value="Hà Nội là thủ đô của Việt Nam" />
+          </div>
+          <div>
+            <label for="attn-model">Mô hình Mini-GPT</label>
+            <select id="attn-model"></select>
+          </div>
+          <div>
+            <label for="attn-layer">Layer</label>
+            <select id="attn-layer"></select>
+          </div>
+          <div>
+            <label for="attn-head">Head</label>
+            <select id="attn-head"></select>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <button id="attn-run-btn" class="primary" type="button">Vẽ Attention Heatmap</button>
+        </div>
+      </div>
+
+      <div class="panel" id="attn-panel" style="display: none;">
+        <div id="attn-inspector" class="attn-inspector">Di chuột vào từng ô trong ma trận để xem trọng số chú ý chi tiết.</div>
+        <div id="attn-wrap" class="attn-wrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CHIP_COLORS = [
+      "rgba(56, 189, 248, 0.14)",
+      "rgba(129, 140, 248, 0.14)",
+      "rgba(52, 211, 153, 0.14)",
+      "rgba(251, 191, 36, 0.14)",
+      "rgba(244, 114, 182, 0.14)"
+    ];
+
+    let APP_INFO = { models: [], presets: [], figures: [] };
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtParams(n) {
+      if (!n) return "bảng đếm";
+      return (n / 1e6).toFixed(2) + "M";
+    }
+
+    async function apiPost(url, payload) {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Toggle figures
+    document.getElementById("toggle-figures-btn").addEventListener("click", () => {
+      document.getElementById("figures-panel").classList.toggle("open");
+    });
+
+    function renderPresets(containerId, targetInputId) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      APP_INFO.presets.slice(0, 7).forEach((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill";
+        b.textContent = p;
+        b.addEventListener("click", () => {
+          document.getElementById(targetInputId).value = p;
+        });
+        el.appendChild(b);
+      });
+    }
+
+    function populateSelect(selectEl, models, defaultId) {
+      selectEl.innerHTML = "";
+      models.forEach((m) => {
+        if (!m.available) return;
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.label + (m.test_ppl ? ` (PPL ${m.test_ppl.toFixed(2)})` : "");
+        if (m.id === defaultId) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function updateLayerHeadSelectors() {
+      const modelId = document.getElementById("attn-model").value;
+      const spec = APP_INFO.models.find((m) => m.id === modelId);
+      const layerSel = document.getElementById("attn-layer");
+      const headSel = document.getElementById("attn-head");
+      const nLayer = (spec && spec.n_layer) || 8;
+      const nHead = (spec && spec.n_head) || 6;
+
+      layerSel.innerHTML = "";
+      for (let i = 0; i < nLayer; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `Layer ${i}`;
+        if (i === nLayer - 1) opt.selected = true;
+        layerSel.appendChild(opt);
+      }
+
+      headSel.innerHTML = `<option value="-1" selected>Trung bình tất cả (${nHead} heads)</option>`;
+      for (let h = 0; h < nHead; h++) {
+        const opt = document.createElement("option");
+        opt.value = h;
+        opt.textContent = `Head ${h}`;
+        headSel.appendChild(opt);
+      }
+    }
+
+    async function initApp() {
+      const resp = await fetch("/api/info");
+      APP_INFO = await resp.json();
+      document.getElementById("device-label").textContent = APP_INFO.device.toUpperCase();
+
+      // Benchmark cards
+      const strip = document.getElementById("bench-strip");
+      strip.innerHTML = "";
+      APP_INFO.models.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "bench-card" + (m.id === "gpt_small" ? " highlight" : "");
+        const pplHtml = m.test_ppl
+          ? `${m.test_ppl.toFixed(2)} <span>Test PPL</span>`
+          : `Extension <span>SFT</span>`;
+        card.innerHTML = `
+          <div class="bench-name">${esc(m.label)}</div>
+          <div class="bench-meta">Tham số: ${esc(fmtParams(m.n_params))}</div>
+          <div class="bench-ppl">${pplHtml}</div>
+        `;
+        strip.appendChild(card);
+      });
+
+      // Figures
+      const figGrid = document.getElementById("figures-grid");
+      figGrid.innerHTML = "";
+      if (APP_INFO.figures.length === 0) {
+        figGrid.innerHTML = `<p class="subnote">Chưa tìm thấy ảnh biểu đồ trong outputs/figures/.</p>`;
+      } else {
+        APP_INFO.figures.forEach((f) => {
+          const div = document.createElement("div");
+          div.className = "figure-box";
+          div.innerHTML = `<img src="${esc(f.url)}" alt="${esc(f.name)}" /><div class="cap">${esc(f.title)}</div>`;
+          figGrid.appendChild(div);
+        });
+      }
+
+      // Arena checkboxes
+      const arenaModels = document.getElementById("arena-models");
+      arenaModels.innerHTML = "";
+      APP_INFO.models.forEach((m) => {
+        const lbl = document.createElement("label");
+        lbl.className = "chk-item";
+        lbl.innerHTML = `
+          <input type="checkbox" name="arena-model" value="${esc(m.id)}" ${m.default_checked && m.available ? "checked" : ""} ${!m.available ? "disabled" : ""} />
+          <div>
+            <div class="chk-title">${esc(m.label)}</div>
+            <div class="chk-note">${esc(m.note)}</div>
+          </div>
+        `;
+        arenaModels.appendChild(lbl);
+      });
+
+      renderPresets("arena-presets", "arena-prompt");
+      renderPresets("xray-presets", "xray-prompt");
+      renderPresets("samp-presets", "samp-prompt");
+
+      populateSelect(document.getElementById("xray-model-a"), APP_INFO.models, "lstm");
+      populateSelect(document.getElementById("xray-model-b"), APP_INFO.models, "gpt_small");
+      populateSelect(document.getElementById("samp-model"), APP_INFO.models, "gpt_small");
+      populateSelect(document.getElementById("attn-model"), APP_INFO.models.filter((m) => m.is_gpt && m.id !== "gpt_small_instruct"), "gpt_small");
+      document.getElementById("attn-model").addEventListener("change", updateLayerHeadSelectors);
+      updateLayerHeadSelectors();
+    }
+
+    // TAB 1: Model Arena
+    document.getElementById("arena-run-btn").addEventListener("click", async () => {
+      const prompt = document.getElementById("arena-prompt").value;
+      const checked = Array.from(document.querySelectorAll('input[name="arena-model"]:checked')).map((el) => el.value);
+      const grid = document.getElementById("arena-results");
+      const statusEl = document.getElementById("arena-status");
+      if (!prompt.trim() || checked.length === 0) {
+        statusEl.textContent = "Vui lòng nhập prompt và chọn ít nhất 1 mô hình.";
+        return;
+      }
+
+      const params = {
+        prompt,
+        max_new_tokens: Number(document.getElementById("arena-max-tokens").value),
+        temperature: Number(document.getElementById("arena-temp").value),
+        top_k: Number(document.getElementById("arena-topk").value),
+        top_p: Number(document.getElementById("arena-topp").value),
+        repetition_penalty: Number(document.getElementById("arena-rep").value),
+        seed: Number(document.getElementById("arena-seed").value),
+      };
+
+      const btn = document.getElementById("arena-run-btn");
+      btn.disabled = true;
+      grid.innerHTML = "";
+      statusEl.textContent = `Đang chạy ${checked.length} mô hình...`;
+
+      const cardMap = {};
+      checked.forEach((mid) => {
+        const spec = APP_INFO.models.find((m) => m.id === mid);
+        const card = document.createElement("div");
+        card.className = "result-card";
+        card.innerHTML = `
+          <div class="result-head">
+            <span class="result-title">${esc(spec ? spec.label : mid)}</span>
+            <span class="metric-pill">Đang chạy...</span>
+          </div>
+          <div class="loading">Đang sinh văn bản...</div>
+        `;
+        grid.appendChild(card);
+        cardMap[mid] = card;
+      });
+
+      for (const mid of checked) {
+        const card = cardMap[mid];
+        try {
+          const res = await apiPost("/api/generate", { model_id: mid, ...params });
+          card.innerHTML = `
+            <div class="result-head">
+              <span class="result-title">${esc(res.label)}</span>
+              <span class="metric-pill">${res.elapsed_ms} ms · ${res.tok_per_sec} tok/s</span>
+            </div>
+            <div class="gen-text"><span class="gen-prompt">${esc(res.prompt_decoded)}</span><span class="gen-cont">${esc(res.continuation)}</span></div>
+          `;
+        } catch (err) {
+          card.innerHTML = `
+            <div class="result-head"><span class="result-title">${esc(mid)}</span></div>
+            <div class="error-msg">${esc(err.message)}</div>
+          `;
+        }
+      }
+      statusEl.textContent = "Hoàn tất.";
+      btn.disabled = false;
+    });
+
+    // TAB 2: X-Ray
+    document.getElementById("xray-temp").addEventListener("input", (e) => {
+      document.getElementById("xray-temp-val").textContent = e.target.value;
+    });
+
+    document.getElementById("xray-run-btn").addEventListener("click", async () => {
+      const prompt = document.getElementById("xray-prompt").value;
+      const mA = document.getElementById("xray-model-a").value;
+      const mB = document.getElementById("xray-model-b").value;
+      const modelIds = mA === mB ? [mA] : [mA, mB];
+      const temp = Number(document.getElementById("xray-temp").value);
+      const topK = Number(document.getElementById("xray-topk").value);
+      const grid = document.getElementById("xray-results");
+      const btn = document.getElementById("xray-run-btn");
+
+      btn.disabled = true;
+      grid.innerHTML = `<div class="loading">Đang tính phân phối xác suất...</div>`;
+      try {
+        const res = await apiPost("/api/inspect", { prompt, model_ids: modelIds, temperature: temp, top_k: topK });
+        const tokPanel = document.getElementById("xray-tokens-panel");
+        const tokWrap = document.getElementById("xray-tokens");
+        tokPanel.style.display = "block";
+        tokWrap.innerHTML = "";
+        res.tokens.forEach((t, idx) => {
+          const chip = document.createElement("div");
+          chip.className = "tok-chip";
+          chip.style.background = CHIP_COLORS[idx % CHIP_COLORS.length];
+          chip.innerHTML = `<span>${esc(t.text)}</span><small>#${t.id}</small>`;
+          tokWrap.appendChild(chip);
+        });
+
+        grid.innerHTML = "";
+        res.models.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "result-card";
+          const maxP = Math.max(...m.top_k.map((x) => x.prob), 1e-6);
+          const rowsHtml = m.top_k.map((item) => {
+            const pct = (item.prob * 100).toFixed(2);
+            const width = Math.max(2, (item.prob / maxP) * 100).toFixed(1);
+            return `
+              <div class="prob-row">
+                <div class="prob-tok" title="${esc(item.raw)} (#${item.id})">${esc(item.text)}</div>
+                <div class="prob-track"><div class="prob-fill" style="width:${width}%"></div></div>
+                <div class="prob-pct">${pct}%</div>
+              </div>
+            `;
+          }).join("");
+          card.innerHTML = `
+            <div class="result-head">
+              <span class="result-title">${esc(m.label)}</span>
+              <span class="metric-pill">Entropy ${m.entropy} · Step PPL ${m.step_ppl}</span>
+            </div>
+            <div class="prob-list">${rowsHtml}</div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        grid.innerHTML = `<div class="error-msg">${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // TAB 3: Sampling Lab
+    function bindSlider(id, outId) {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        document.getElementById(outId).textContent = el.value;
+      });
+    }
+    bindSlider("samp-temp", "samp-temp-val");
+    bindSlider("samp-topk", "samp-topk-val");
+    bindSlider("samp-topp", "samp-topp-val");
+    bindSlider("samp-rep", "samp-rep-val");
+
+    window.applySamplingPreset = function (t, k, p, r) {
+      document.getElementById("samp-temp").value = t;
+      document.getElementById("samp-temp-val").textContent = t;
+      document.getElementById("samp-topk").value = k;
+      document.getElementById("samp-topk-val").textContent = k;
+      document.getElementById("samp-topp").value = p;
+      document.getElementById("samp-topp-val").textContent = p;
+      document.getElementById("samp-rep").value = r;
+      document.getElementById("samp-rep-val").textContent = r;
+    };
+
+    document.getElementById("samp-run-one-btn").addEventListener("click", async () => {
+      const grid = document.getElementById("samp-results");
+      grid.innerHTML = `<div class="loading">Đang sinh văn bản...</div>`;
+      try {
+        const res = await apiPost("/api/generate", {
+          model_id: document.getElementById("samp-model").value,
+          prompt: document.getElementById("samp-prompt").value,
+          max_new_tokens: Number(document.getElementById("samp-max-tokens").value),
+          temperature: Number(document.getElementById("samp-temp").value),
+          top_k: Number(document.getElementById("samp-topk").value),
+          top_p: Number(document.getElementById("samp-topp").value),
+          repetition_penalty: Number(document.getElementById("samp-rep").value),
+          seed: 42,
+        });
+        grid.innerHTML = `
+          <div class="result-card">
+            <div class="result-head">
+              <span class="result-title">${esc(res.label)} — Cấu hình tùy chỉnh</span>
+              <span class="metric-pill">${res.elapsed_ms} ms · ${res.tok_per_sec} tok/s</span>
+            </div>
+            <div class="gen-text"><span class="gen-prompt">${esc(res.prompt_decoded)}</span><span class="gen-cont">${esc(res.continuation)}</span></div>
+          </div>
+        `;
+      } catch (err) {
+        grid.innerHTML = `<div class="error-msg">${esc(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById("samp-sweep-btn").addEventListener("click", async () => {
+      const grid = document.getElementById("samp-results");
+      grid.innerHTML = `<div class="loading">Đang chạy so sánh 3 chiến lược...</div>`;
+      try {
+        const res = await apiPost("/api/sampling_sweep", {
+          model_id: document.getElementById("samp-model").value,
+          prompt: document.getElementById("samp-prompt").value,
+          max_new_tokens: Number(document.getElementById("samp-max-tokens").value),
+          seed: 42,
+        });
+        grid.innerHTML = "";
+        res.runs.forEach((r) => {
+          const card = document.createElement("div");
+          card.className = "result-card";
+          card.innerHTML = `
+            <div class="result-head">
+              <span class="result-title">${esc(r.strategy_name)}</span>
+              <span class="metric-pill">${r.elapsed_ms} ms</span>
+            </div>
+            <div class="subnote" style="margin:0;">${esc(r.strategy_desc)}</div>
+            <div class="gen-text"><span class="gen-prompt">${esc(r.prompt_decoded)}</span><span class="gen-cont">${esc(r.continuation)}</span></div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        grid.innerHTML = `<div class="error-msg">${esc(err.message)}</div>`;
+      }
+    });
+
+    // TAB 4: Causal Attention Heatmap
+    document.getElementById("attn-run-btn").addEventListener("click", async () => {
+      const panel = document.getElementById("attn-panel");
+      const wrap = document.getElementById("attn-wrap");
+      const insp = document.getElementById("attn-inspector");
+      panel.style.display = "block";
+      wrap.innerHTML = `<div class="loading">Đang trích xuất ma trận Attention...</div>`;
+      try {
+        const res = await apiPost("/api/attention", {
+          model_id: document.getElementById("attn-model").value,
+          prompt: document.getElementById("attn-prompt").value,
+          layer: Number(document.getElementById("attn-layer").value),
+          head: Number(document.getElementById("attn-head").value),
+        });
+        const toks = res.tokens;
+        const mat = res.matrix;
+        const tbl = document.createElement("table");
+        tbl.className = "attn-table";
+
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        hr.appendChild(document.createElement("th"));
+        toks.forEach((t) => {
+          const th = document.createElement("th");
+          th.textContent = t.text;
+          th.title = `${t.text} (#${t.id})`;
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for (let i = 0; i < toks.length; i++) {
+          const tr = document.createElement("tr");
+          const rowTh = document.createElement("th");
+          rowTh.textContent = toks[i].text;
+          rowTh.title = `Query[${i}]: ${toks[i].text}`;
+          tr.appendChild(rowTh);
+
+          for (let j = 0; j < toks.length; j++) {
+            const td = document.createElement("td");
+            const val = mat[i][j];
+            if (j > i) {
+              td.className = "attn-cell attn-masked";
+              td.textContent = "·";
+              td.addEventListener("mouseenter", () => {
+                insp.textContent = `Query[${i}] "${toks[i].text}" → Key[${j}] "${toks[j].text}": 0.0% (bị Causal Mask che vì nằm ở tương lai)`;
+              });
+            } else {
+              td.className = "attn-cell";
+              const alpha = Math.min(1, Math.pow(val, 0.65) * 0.95 + 0.05);
+              td.style.background = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+              td.style.color = alpha > 0.55 ? "#0b1120" : "#cbd5e1";
+              td.textContent = Math.round(val * 100);
+              td.addEventListener("mouseenter", () => {
+                insp.textContent = `Query[${i}] "${toks[i].text}" → Key[${j}] "${toks[j].text}": ${(val * 100).toFixed(2)}%`;
+              });
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        tbl.appendChild(tbody);
+        wrap.innerHTML = "";
+        wrap.appendChild(tbl);
+        const headName = res.head === -1 ? "trung bình tất cả heads" : `Head ${res.head}`;
+        insp.textContent = `Đã vẽ ${res.label} — Layer ${res.layer} (${headName}), ${toks.length} tokens. Di chuột vào ô để xem chi tiết.`;
+      } catch (err) {
+        wrap.innerHTML = `<div class="error-msg">${esc(err.message)}</div>`;
+      }
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
