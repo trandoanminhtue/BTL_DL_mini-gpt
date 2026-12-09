@@ -18,7 +18,7 @@ data:
   hf_config: 20231101.vi
   max_articles: 20000
   min_chars: 80
-  instruct_file: data/sample/instruct.jsonl
+  instruct_file: data/processed/instruct_vi_3k.jsonl
 tokenizer:
   vocab_size: 16000
   min_frequency: 2

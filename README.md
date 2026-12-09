@@ -14,9 +14,9 @@ data/tokenizer/        # tokenizer.json — tạo bằng script
 src/minigpt/
   models/              # gpt.py, lstm.py, ngram.py
   data/                # corpus, BPE, dataset packed + SFT
-  train/               # Adaperature, top-k, top-p
-  eval/                # permW trainer, checkpoint
-  generate/            # templexity
+  train/               # AdamW trainer, checkpoint
+  eval/                # perplexity
+  generate/            # temperature, top-k, top-p
 scripts/               # CLI: prepare, tokenizer, train, eval, generate, plots
 tests/                 # Kiểm tra forward / packing / YAML (không cần GPU)
 papers/                # proposal, milestone, final (template ACL)
@@ -37,7 +37,7 @@ Kích thước GPT (vocab 16k, context 256, tied embeddings):
 Python 3.10+. GPU không bắt buộc cho đường ống mẫu.
 
 ```powershell
-cd d:\DL\Project
+cd BTL_DL_mini-gpt
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -U pip
@@ -101,7 +101,9 @@ python scripts/train.py --config configs/instruct.yaml --instruct --init-ckpt ch
 ```powershell
 python scripts/evaluate.py --config configs/ngram.yaml --split test
 python scripts/evaluate.py --config configs/lstm.yaml --split test
+python scripts/evaluate.py --config configs/gpt_tiny.yaml --ckpt checkpoints/gpt_tiny/best.pt --split test
 python scripts/evaluate.py --config configs/gpt_small.yaml --ckpt checkpoints/gpt_small/best.pt --split test
+python scripts/evaluate.py --config configs/gpt_medium.yaml --ckpt checkpoints/gpt_medium/best.pt --split test
 
 python scripts/generate.py --config configs/gpt_small.yaml --ckpt checkpoints/gpt_small/best.pt --prompt "Ngày xửa ngày xưa," --temperature 0.8 --top-p 0.9 --top-k 50
 
@@ -129,6 +131,26 @@ Toàn bộ báo cáo dùng template ACL (`papers/`, cần copy `acl.sty` — xem
 | 4 | Siêu tham số, ablation | — |
 | 5 | Scaling, sampling, lỗi, hình | bản nháp `final.tex` |
 | 6 | Báo cáo, slide, demo | `final.tex`, mã nguồn, `slides/` |
+
+## Kết quả thực nghiệm (Wikipedia-VI 20k bài)
+
+Huấn luyện trên Wikipedia tiếng Việt (`20231101.vi`, 20,000 bài, chia theo mức bài viết 90/5/5, BPE vocab 16,000 chỉ train trên tập `train`, context 256). Đánh giá nhất quán trên cùng **1,812,397 target tokens** của tập `test`:
+
+| Mô hình | Tham số | Val PPL (tốt nhất) | Test NLL | Test PPL | File kết quả |
+|---------|---------|--------------------|----------|----------|--------------|
+| `ngram` | — | 100.50 | 4.60 | 99.67 | `outputs/ppl_ngram_best_test.json` |
+| `lstm` | 7.91M | 65.04 | 4.17 | 64.47 | `outputs/ppl_lstm_best_test.json` |
+| `gpt_tiny` | 7.32M | 49.14 | 3.90 | 49.48 | `outputs/ppl_gpt_tiny_best_test.json` |
+| `gpt_small` | 20.44M | 30.86 | 3.44 | 31.21 | `outputs/ppl_gpt_small_best_test.json` |
+| `gpt_medium` | 27.24M | 30.03 | 3.41 | **30.37** | `outputs/ppl_gpt_medium_best_test.json` |
+
+Các sản phẩm đầu ra khác:
+- **Instruction-tuning:** `checkpoints/gpt_small_instruct/best.pt` (fine-tune 3 epochs / 282 steps từ `gpt_small` với `configs/instruct_3k.yaml` trên 3,000 mẫu `bkai-foundation-models/vi-alpaca`; `train_loss` giảm từ 3.285 xuống 2.406, `val_ppl` trên tập SFT 3k giảm từ 13.39 xuống 8.64).
+- **Biểu đồ huấn luyện & Scaling Law:** `outputs/figures/val_loss_curves.png` và `outputs/figures/scaling_params_vs_loss.png`.
+- **So sánh chiến lược sinh văn bản:** `outputs/sampling/gpt_small/best/sampling_sweep.txt` (Greedy, Temperature, Top-k, Top-p).
+- **Kiểm tra đơn vị:** `pytest tests -q` (13/13 passed).
+
+> **Lưu ý về trọng số:** Các file trọng số lớn (`.pt`, `ngram/best.json`) vượt giới hạn 100 MB của GitHub nên được bỏ qua trong `.gitignore` và lưu trữ ngoài Git. Mỗi checkpoint khi huấn luyện đều lưu kèm `tokenizer.json` và `tokenizer.sha256` để đảm bảo tái lập.
 
 ## Kiến thức gắn với mã
 
