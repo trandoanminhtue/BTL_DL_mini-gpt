@@ -377,7 +377,7 @@
     <header>
       <div class="title-block">
         <h1>Mini-GPT tiếng Việt — Interactive Model Lab</h1>
-        <p>Trực quan hóa so sánh <strong>n-gram</strong> vs <strong>LSTM</strong> vs <strong>Mini-GPT</strong>, phân phối xác suất Next-Token, Sampling &amp; Causal Attention (chạy local từ checkpoints V2).</p>
+        <p>Trực quan hóa so sánh <strong>n-gram</strong> vs <strong>LSTM</strong> vs <strong>Mini-GPT</strong>, phân phối xác suất Next-Token, Sampling &amp; Causal Attention.</p>
       </div>
       <div class="header-actions">
         <span class="badge">Thiết bị: <strong id="device-label">...</strong></span>
@@ -392,23 +392,22 @@
     </div>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="arena">1. Đấu trường mô hình</button>
-      <button class="tab-btn" data-tab="xray">2. X-Quang Next-Token &amp; BPE</button>
-      <button class="tab-btn" data-tab="sampling">3. Phòng thí nghiệm Sampling</button>
-      <button class="tab-btn" data-tab="attention">4. Causal Attention Heatmap</button>
+      <button class="tab-btn active" data-tab="arena">1. So sánh mô hình</button>
+      <button class="tab-btn" data-tab="xray">2. Phân tích xác suất Next-Token &amp; BPE</button>
+      <button class="tab-btn" data-tab="sampling">3. Thử nghiệm các sampling khác nhau</button>
+      <button class="tab-btn" data-tab="attention">4. Trực quan hóa cơ chế chú ý (Heatmap)</button>
     </nav>
 
     <!-- TAB 1: MODEL ARENA -->
     <section id="tab-arena" class="tab-pane active">
       <div class="panel">
         <h2 class="panel-title">So sánh sinh văn bản song song giữa các kiến trúc</h2>
-        <p class="subnote">Gợi ý thuyết trình: dùng câu mồi miền Wikipedia để quan sát sự khác biệt mạch lạc giữa n-gram, LSTM và các cỡ Mini-GPT.</p>
 
         <label for="arena-prompt">Câu mồi (Prompt)</label>
         <textarea id="arena-prompt" rows="2">Hà Nội là thủ đô của</textarea>
         <div class="presets" id="arena-presets"></div>
 
-        <label>Chọn mô hình tham gia (tải lười khi bấm chạy)</label>
+        <label>Chọn mô hình tham gia</label>
         <div class="checkbox-grid" id="arena-models"></div>
 
         <div class="controls-row">
@@ -432,7 +431,7 @@
     <!-- TAB 2: NEXT-TOKEN X-RAY -->
     <section id="tab-xray" class="tab-pane">
       <div class="panel">
-        <h2 class="panel-title">X-Quang BPE Tokenizer &amp; Phân phối xác suất từ tiếp theo</h2>
+        <h2 class="panel-title">Phân tích BPE Tokenizer &amp; Phân phối xác suất từ tiếp theo</h2>
         <p class="subnote">Mở hộp đen của mô hình: xem câu được tách thành subword BPE như thế nào và Top-10 token ứng viên được gán xác suất ra sao.</p>
 
         <label for="xray-prompt">Câu bỏ lửng</label>
@@ -475,7 +474,6 @@
     <section id="tab-sampling" class="tab-pane">
       <div class="panel">
         <h2 class="panel-title">Phòng thí nghiệm giải mã (Decoding / Sampling Lab)</h2>
-        <p class="subnote">Thay đổi các tham số Sampling để thấy trực tiếp lỗi lặp từ khi Greedy (`T=0`), sự mạch lạc khi cân bằng (`T=0.7, top-p=0.9`), và sự lạc đề khi Temperature quá cao.</p>
 
         <div class="controls-row">
           <div style="grid-column: span 2;">
@@ -514,9 +512,9 @@
         </div>
 
         <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
-          <button type="button" onclick="applySamplingPreset(0.0, 0, 1.0, 1.0)">Preset: Greedy (T=0 — dễ lặp)</button>
-          <button type="button" onclick="applySamplingPreset(0.7, 50, 0.9, 1.1)">Preset: Cân bằng (T=0.7 — tối ưu)</button>
-          <button type="button" onclick="applySamplingPreset(1.3, 0, 1.0, 1.0)">Preset: Sáng tạo cao (T=1.3 — dễ lạc đề)</button>
+          <button type="button" onclick="applySamplingPreset(0.0, 0, 1.0, 1.0)">Greedy (T=0)</button>
+          <button type="button" onclick="applySamplingPreset(0.7, 50, 0.9, 1.1)">Cân bằng (T=0.7)</button>
+          <button type="button" onclick="applySamplingPreset(1.3, 0, 1.0, 1.0)">Sáng tạo cao (T=1.3)</button>
           <button id="samp-run-one-btn" class="primary" type="button">Sinh theo thanh trượt</button>
           <button id="samp-sweep-btn" type="button">So sánh cả 3 chiến lược cùng lúc</button>
         </div>
@@ -528,12 +526,12 @@
     <!-- TAB 4: CAUSAL ATTENTION HEATMAP -->
     <section id="tab-attention" class="tab-pane">
       <div class="panel">
-        <h2 class="panel-title">Trực quan hóa Causal Self-Attention (Mặt nạ tam giác dưới)</h2>
+        <h2 class="panel-title">Trực quan hóa cơ chế chú ý với Heatmap (Causal Self-Attention)</h2>
         <p class="subnote">Mỗi hàng là token hiện tại (Query), mỗi cột là token được chú ý (Key). Ô tối góc trên bên phải có trọng số <strong>0%</strong> vì Causal Mask ngăn mô hình nhìn trộm tương lai.</p>
 
         <div class="controls-row">
           <div style="grid-column: span 2;">
-            <label for="attn-prompt">Câu ngắn (tối đa ~40 tokens để dễ quan sát)</label>
+            <label for="attn-prompt">Câu đầu vào</label>
             <input id="attn-prompt" type="text" value="Hà Nội là thủ đô của Việt Nam" />
           </div>
           <div>
@@ -926,7 +924,6 @@
               <span class="result-title">${esc(r.strategy_name)}</span>
               <span class="metric-pill">${r.elapsed_ms} ms</span>
             </div>
-            <div class="subnote" style="margin:0;">${esc(r.strategy_desc)}</div>
             <div class="gen-text"><span class="gen-prompt">${esc(r.prompt_decoded)}</span><span class="gen-cont">${esc(r.continuation)}</span></div>
           `;
           grid.appendChild(card);

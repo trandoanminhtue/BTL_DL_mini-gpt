@@ -36,7 +36,7 @@ MODEL_SPECS: list[dict[str, Any]] = [
         "is_gpt": False,
         "is_heavy": True,
         "default_checked": False,
-        "note": "File ~515 MB (tải lần đầu ~10-15s, sinh chậm trên CPU)",
+        "note": "Mô hình thống kê Trigram",
     },
     {
         "id": "lstm",
@@ -86,7 +86,7 @@ MODEL_SPECS: list[dict[str, Any]] = [
         "is_gpt": True,
         "is_heavy": False,
         "default_checked": False,
-        "note": "Fine-tune theo chỉ dẫn (extension)",
+        "note": "Fine-tune theo chỉ dẫn SFT 3k",
     },
 ]
 
@@ -347,17 +347,17 @@ def run_sampling_sweep(
     presets = [
         {
             "name": "Greedy (T=0.0)",
-            "desc": "Luôn chọn token xác suất cao nhất — an toàn nhưng dễ lặp từ.",
+            "desc": "",
             "params": {"temperature": 0.0, "greedy": True, "repetition_penalty": 1.0, "max_new_tokens": max_new_tokens, "seed": seed},
         },
         {
             "name": "Cân bằng (T=0.7, k=50, p=0.9)",
-            "desc": "Kết hợp Temperature + Top-k + Top-p + Repetition Penalty.",
+            "desc": "",
             "params": {"temperature": 0.7, "top_k": 50, "top_p": 0.9, "repetition_penalty": 1.1, "max_new_tokens": max_new_tokens, "seed": seed},
         },
         {
             "name": "Sáng tạo cao (T=1.3, không lọc)",
-            "desc": "Phân phối phẳng hơn — đa dạng nhưng dễ lạc đề / sai ngữ pháp.",
+            "desc": "",
             "params": {"temperature": 1.3, "top_k": 0, "top_p": 1.0, "repetition_penalty": 1.0, "max_new_tokens": max_new_tokens, "seed": seed},
         },
     ]
